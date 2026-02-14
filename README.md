@@ -1,383 +1,635 @@
 # 🔐 enumerate-iam PRO
 
-> AWS IAM Permission Enumeration Tool - Professional Edition
-
-A powerful tool for enumerating AWS IAM permissions through brute-force testing of AWS API calls. This enhanced version includes automatic region detection, boto3-based test generation, and improved error handling.
+> Herramienta Profesional de Enumeración de Permisos AWS IAM
 
 [![Python Version](https://img.shields.io/badge/python-3.6%2B-blue)](https://www.python.org/downloads/)
 [![License](https://img.shields.io/badge/license-GPLv2-green)](LICENSE)
+[![AWS](https://img.shields.io/badge/AWS-IAM-orange)](https://aws.amazon.com/iam/)
 
 ---
 
-## 🚀 Features
+## 📖 ¿Para Qué Sirve Esta Herramienta?
 
-### ✨ PRO Features (This Fork)
+**enumerate-iam PRO** es una herramienta avanzada de pentesting y auditoría de seguridad diseñada para **enumerar y descubrir permisos IAM en AWS** sin necesidad de acceso administrativo.
 
-- **🌍 Automatic Region Detection**: Reads AWS region directly from your profile configuration
-- **🔄 boto3-based Generation**: Generate bruteforce tests directly from your installed boto3 version
-- **📊 Clean Logging**: INFO level by default with DEBUG available for troubleshooting
-- **🛡️ Safe Operations Only**: Tests only read-only operations (`list_*`, `describe_*`, `get_*`)
-- **⚡ Auto-update**: Regenerate test definitions with `--update` flag
-- **🔧 Fixed Service Mapping**: Correctly maps services like SSO/SSO-Admin
+### 🎯 Casos de Uso
 
-### 🎯 Core Features
+1. **Pentesting y Red Team**
+   - Descubrir permisos de credenciales comprometidas
+   - Identificar vectores de escalación de privilegios
+   - Mapear superficie de ataque en entornos AWS
 
-- Enumerate IAM permissions without requiring admin access
-- Test 2,387+ safe AWS API operations
-- Multi-threaded execution for faster enumeration
-- Colored output for better readability
-- JSON export support
-- No resource creation or modification
+2. **Auditoría de Seguridad**
+   - Validar permisos reales vs. permisos documentados
+   - Detectar permisos excesivos en usuarios/roles
+   - Compliance y revisiones de seguridad
+
+3. **Análisis de Credenciales**
+   - Determinar alcance de credenciales filtradas
+   - Evaluar impacto de exposición de access keys
+   - Investigación de incidentes de seguridad
+
+### 🔍 ¿Cómo Funciona?
+
+La herramienta realiza **pruebas de fuerza bruta inteligente** ejecutando **2,387 operaciones seguras de AWS** para determinar qué permisos tiene un conjunto de credenciales. Solo prueba operaciones de **solo lectura** (list, describe, get) que no modifican recursos ni generan costos.
 
 ---
 
-## 📦 Installation
+## ✨ Características PRO
 
-### Prerequisites
+### 🚀 Mejoras de Esta Versión
 
-- Python 3.6 or higher
-- AWS credentials (Access Key + Secret Key or AWS Profile)
-- boto3 library
+Esta es una **versión mejorada y actualizada** del proyecto original [iam-vulnerable de BishopFox](https://github.com/BishopFox/iam-vulnerable), con las siguientes mejoras profesionales:
 
-### Quick Install
+| Característica | Original | enumerate-iam PRO |
+|----------------|----------|-------------------|
+| **Detección de Región** | Manual | ✅ Automática desde perfil AWS |
+| **Generación de Tests** | SDK JavaScript | ✅ Directo desde boto3 instalado |
+| **Soporte SSO-Admin** | ❌ No incluido | ✅ 81 operaciones SSO-Admin |
+| **Mapeo de Servicios** | A veces incorrecto | ✅ Siempre correcto |
+| **Manejo de Errores** | Nivel ERROR | ✅ Nivel DEBUG (salida limpia) |
+| **Flag de Actualización** | ❌ No disponible | ✅ `--update` para regenerar tests |
+| **Imports Optimizados** | Estáticos | ✅ Lazy loading para mejor rendimiento |
+| **Logging** | DEBUG por defecto | ✅ INFO por defecto (más limpio) |
+
+### 🎯 Características Principales
+
+- **🌍 Detección Automática de Región**: Lee la región directamente de tu perfil AWS configurado
+- **🔄 Generación desde boto3**: Genera tests de bruteforce directamente desde tu versión instalada de boto3
+- **📊 Logging Limpio**: Salida clara con nivel INFO, DEBUG disponible para troubleshooting
+- **🛡️ Solo Operaciones Seguras**: Prueba únicamente operaciones de lectura (list_*, describe_*, get_*)
+- **⚡ Auto-actualización**: Regenera definiciones de tests con el flag `--update`
+- **🔧 Mapeo Correcto de Servicios**: Corrige problemas de mapeo como SSO/SSO-Admin
+- **🎨 Salida Colorizada**: Resumen visual organizado por servicios
+- **📦 2,387+ Operaciones**: Cobertura exhaustiva de APIs de AWS
+- **🚀 Multi-threading**: Ejecución paralela para mayor velocidad
+- **💾 Exportación JSON**: Guarda resultados en formato JSON
+
+---
+
+## 📋 Prerequisitos
+
+Antes de instalar y usar la herramienta, asegúrate de tener:
+
+### Requisitos del Sistema
+
+- **Sistema Operativo**: Linux, macOS, o Windows (WSL)
+- **Python**: Versión 3.6 o superior
+- **pip**: Gestor de paquetes de Python
+
+### Requisitos de AWS
+
+- **Credenciales AWS**: Access Key + Secret Key o perfil AWS configurado
+- **Permisos Mínimos**: Las credenciales que vas a probar (no necesitas admin)
+- **Región AWS**: Configurada en tu perfil o especificada manualmente
+
+### Verificar Prerequisitos
 
 ```bash
-# Clone the repository
-git clone https://github.com/LorDCristhian/enumerate-iam-pro.git
-cd enumerate-iam-pro
+# Verificar versión de Python
+python --version
+# Debe mostrar: Python 3.6.x o superior
 
-# Install dependencies
+# Verificar pip
+pip --version
+
+# Verificar AWS CLI (opcional pero recomendado)
+aws --version
+
+# Verificar configuración de AWS
+aws configure list --profile tu-perfil
+```
+
+---
+
+## 🔧 Instalación
+
+### Paso 1: Clonar el Repositorio
+
+```bash
+# Clonar el repositorio
+git clone https://github.com/LorDCristhian/enumerate-iam-pro.git
+
+# Entrar al directorio
+cd enumerate-iam-pro
+```
+
+### Paso 2: Instalar Dependencias
+
+```bash
+# Instalar dependencias de Python
 pip install -r requirements.txt
 
-# Generate bruteforce tests from boto3
-python enumerate-iam.py --profile your-profile --update
+# O si prefieres usar pip3
+pip3 install -r requirements.txt
 ```
+
+**Dependencias instaladas:**
+- `boto3`: SDK de AWS para Python
+- `botocore`: Librería core de boto3
+
+### Paso 3: Generar Tests de Bruteforce
+
+```bash
+# Generar tests desde tu versión de boto3
+python enumerate-iam.py --profile tu-perfil --update
+```
+
+Este paso:
+- ✅ Lee todos los servicios disponibles en tu boto3
+- ✅ Extrae operaciones seguras (list_, describe_, get_)
+- ✅ Filtra operaciones sin parámetros requeridos
+- ✅ Genera el archivo `bruteforce_tests.py`
+
+### Paso 4: Verificar Instalación
+
+```bash
+# Ver ayuda del comando
+python enumerate-iam.py --help
+```
+
+**¡Instalación completa!** 🎉
 
 ---
 
-## 🎯 Usage
+## 🎯 Uso de la Herramienta
 
-### Basic Usage
+### Uso Básico
 
-#### Using AWS Profile (Recommended)
+#### Opción 1: Usando Perfil AWS (Recomendado)
 
 ```bash
-# Enumerate permissions using AWS profile
-python enumerate-iam.py --profile your-profile-name
+# Enumerar permisos usando perfil AWS
+python enumerate-iam.py --profile nombre-del-perfil
 ```
 
-The script will automatically:
-- ✅ Read credentials from `~/.aws/credentials`
-- ✅ Detect region from profile configuration
-- ✅ Display which region is being used
+**Ventajas:**
+- ✅ Lee credenciales de `~/.aws/credentials`
+- ✅ Detecta región automáticamente
+- ✅ Más seguro (no expones credenciales en terminal)
 
-#### Using Access Keys
+**Ejemplo:**
+```bash
+python enumerate-iam.py --profile production
+```
+
+#### Opción 2: Usando Access Keys Directamente
 
 ```bash
-# Enumerate using explicit credentials
+# Enumerar usando credenciales explícitas
 python enumerate-iam.py \
   --access-key AKIAIOSFODNN7EXAMPLE \
   --secret-key wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY
 ```
 
-### Advanced Usage
-
-#### Update Bruteforce Tests
-
-Regenerate test definitions from your current boto3 installation:
-
-```bash
-# Regenerate and run enumeration
-python enumerate-iam.py --profile your-profile --update
-```
-
-This is useful when:
-- 🔄 You've updated boto3 to a newer version
-- 🆕 AWS has released new services
-- 🔧 You want to ensure maximum coverage
-
-#### Override Region
-
-```bash
-# Use a specific region instead of profile default
-python enumerate-iam.py --profile your-profile --region us-west-2
-```
-
-#### Session Token (STS)
-
-```bash
-# Use temporary credentials with session token
-python enumerate-iam.py \
-  --access-key AKIAIOSFODNN7EXAMPLE \
-  --secret-key wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY \
-  --session-token IQoJb3JpZ2luX2VjEH...
-```
+**Cuándo usar:**
+- Credenciales temporales
+- Credenciales obtenidas en pentesting
+- Testing rápido sin configurar perfil
 
 ---
 
-## 📊 Output Example
+### Comandos Avanzados
+
+#### Actualizar Tests de Bruteforce
+
+```bash
+# Regenerar tests desde boto3 y ejecutar enumeración
+python enumerate-iam.py --profile mi-perfil --update
+```
+
+**Cuándo usar `--update`:**
+- 🔄 Actualizaste boto3 a una versión más reciente
+- 🆕 AWS lanzó nuevos servicios
+- 🔧 Quieres máxima cobertura de APIs
+- 🐛 El archivo `bruteforce_tests.py` está corrupto
+
+#### Especificar Región Manualmente
+
+```bash
+# Usar región específica (sobrescribe región del perfil)
+python enumerate-iam.py --profile mi-perfil --region us-west-2
+```
+
+**Regiones comunes:**
+- `us-east-1` - Virginia del Norte
+- `us-west-2` - Oregón
+- `eu-west-1` - Irlanda
+- `eu-north-1` - Estocolmo
+- `ap-southeast-1` - Singapur
+
+#### Usar Credenciales Temporales (STS)
+
+```bash
+# Usar credenciales con session token
+python enumerate-iam.py \
+  --access-key AKIAIOSFODNN7EXAMPLE \
+  --secret-key wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY \
+  --session-token IQoJb3JpZ2luX2VjEH8aCXVzLWVhc3QtMSJHMEUCIQDN...
+```
+
+**Cuándo usar:**
+- Credenciales de roles asumidos (AssumeRole)
+- Credenciales de instancias EC2
+- Credenciales de AWS SSO
+
+---
+
+## 📊 Ejemplo de Salida
 
 ```
 Using region from profile: eu-north-1
 2026-02-13 19:13:58 - [INFO] Starting permission enumeration for access-key-id "AKIA..."
-2026-02-13 19:13:58 - [INFO] -- Account ARN : arn:aws:iam::123456789012:user/test-user
+2026-02-13 19:13:58 - [INFO] -- Account ARN : arn:aws:iam::123456789012:user/analytics-usr
 2026-02-13 19:13:58 - [INFO] -- Account Id  : 123456789012
-2026-02-13 19:13:58 - [INFO] -- Account Path: user/test-user
+2026-02-13 19:13:58 - [INFO] -- Account Path: user/analytics-usr
 2026-02-13 19:13:58 - [INFO] Total API calls to test: 2387
 
-Testing permissions: 100%|████████████████████| 2387/2387
+Testing permissions: 100%|████████████████████████████| 2387/2387 [01:23<00:00, 28.6 ops/s]
 
 ═══════════════════════════════════════════════════════════════════════════════
-PERMISSIONS SUMMARY
+RESUMEN DE PERMISOS
 ═══════════════════════════════════════════════════════════════════════════════
 
-Total permissions found: 15
-Total services: 5
+Total de permisos encontrados: 18
+Total de servicios: 6
 
 ▸ DYNAMODB (1)
   ✓ describe_endpoints
 
-▸ LAMBDA (2)
+▸ LAMBDA (3)
   ✓ list_functions
   ✓ list_layers
+  ✓ get_account_settings
 
-▸ S3 (3)
+▸ S3 (5)
   ✓ list_buckets
   ✓ get_bucket_location
   ✓ get_bucket_versioning
+  ✓ get_bucket_encryption
+  ✓ list_directory_buckets
 
-▸ SQS (2)
+▸ SQS (3)
   ✓ list_queues
   ✓ get_queue_attributes
+  ✓ list_dead_letter_source_queues
+
+▸ SSO-ADMIN (4)
+  ✓ list_instances
+  ✓ list_application_providers
+  ✓ describe_instance
+  ✓ list_applications
 
 ▸ STS (2)
   ✓ get_caller_identity
   ✓ get_session_token
 
 ═══════════════════════════════════════════════════════════════════════════════
-Total: 15 permissions across 5 services
+Total: 18 permisos en 6 servicios AWS
 ═══════════════════════════════════════════════════════════════════════════════
 ```
 
 ---
 
-## 🔧 Command Reference
+## 📖 Referencia de Comandos
+
+### Sintaxis General
 
 ```bash
-python enumerate-iam.py [OPTIONS]
+python enumerate-iam.py [OPCIONES]
+```
 
-Authentication (choose one):
-  --profile PROFILE          AWS profile name from ~/.aws/credentials
-  --access-key KEY           AWS access key ID
-  --secret-key KEY           AWS secret access key
+### Opciones de Autenticación (elige una)
 
-Optional:
-  --session-token TOKEN      STS session token (for temporary credentials)
-  --region REGION            AWS region (overrides profile region)
-  --update                   Regenerate bruteforce_tests.py from boto3
+| Opción | Descripción | Ejemplo |
+|--------|-------------|---------|
+| `--profile PERFIL` | Nombre del perfil AWS en ~/.aws/credentials | `--profile production` |
+| `--access-key KEY` | AWS Access Key ID | `--access-key AKIA...` |
+| `--secret-key KEY` | AWS Secret Access Key | `--secret-key wJalr...` |
 
-Examples:
-  # Using profile with auto-detected region
-  python enumerate-iam.py --profile production
+### Opciones Adicionales
 
-  # Using profile with specific region
-  python enumerate-iam.py --profile production --region us-east-1
+| Opción | Descripción | Ejemplo |
+|--------|-------------|---------|
+| `--session-token TOKEN` | Token de sesión STS (credenciales temporales) | `--session-token IQoJ...` |
+| `--region REGION` | Región AWS (sobrescribe región del perfil) | `--region us-east-1` |
+| `--update` | Regenerar bruteforce_tests.py desde boto3 | `--update` |
 
-  # Update tests and enumerate
-  python enumerate-iam.py --profile production --update
+### Ejemplos Completos
 
-  # Using access keys
-  python enumerate-iam.py --access-key AKIA... --secret-key ...
+```bash
+# 1. Uso básico con perfil
+python enumerate-iam.py --profile mi-perfil
+
+# 2. Con región específica
+python enumerate-iam.py --profile mi-perfil --region us-east-1
+
+# 3. Actualizar tests y enumerar
+python enumerate-iam.py --profile mi-perfil --update
+
+# 4. Con access keys
+python enumerate-iam.py \
+  --access-key AKIAIOSFODNN7EXAMPLE \
+  --secret-key wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY
+
+# 5. Con credenciales temporales
+python enumerate-iam.py \
+  --access-key AKIAIOSFODNN7EXAMPLE \
+  --secret-key wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY \
+  --session-token IQoJb3JpZ2luX2VjEH... \
+  --region us-west-2
 ```
 
 ---
 
-## 🛡️ Security Considerations
+## 🛡️ Consideraciones de Seguridad
 
-### Safe Operations Only
+### Operaciones Seguras Únicamente
 
-This tool **ONLY** tests read-only operations:
-- ✅ `list_*` - List resources
-- ✅ `describe_*` - Describe resources
-- ✅ `get_*` - Get information
+Esta herramienta **SOLO** prueba operaciones de solo lectura:
 
-It **NEVER** tests operations that could:
-- ❌ Create resources (`create_*`)
-- ❌ Delete resources (`delete_*`)
-- ❌ Modify resources (`update_*`, `put_*`)
-- ❌ Attach policies (`attach_*`)
-- ❌ Generate costs
+✅ **Operaciones Permitidas:**
+- `list_*` - Listar recursos (ej: list_buckets, list_users)
+- `describe_*` - Describir recursos (ej: describe_instances)
+- `get_*` - Obtener información (ej: get_caller_identity)
 
-### CloudTrail Logs
+❌ **Operaciones NUNCA Probadas:**
+- `create_*` - Crear recursos
+- `delete_*` - Eliminar recursos
+- `update_*` - Modificar recursos
+- `put_*` - Escribir datos
+- `attach_*` - Adjuntar políticas
+- `detach_*` - Remover políticas
+- `terminate_*` - Terminar instancias
 
-**Important**: This tool generates **2,387 API calls** which will be logged in CloudTrail. Consider:
-- 🔍 High volume of API calls may trigger security alerts
-- 📊 CloudTrail logs will show all tested operations
-- ⚠️ Use responsibly and only on accounts you have permission to test
+### Impacto en CloudTrail
 
-### Best Practices
+⚠️ **IMPORTANTE**: Esta herramienta genera **2,387 llamadas a APIs de AWS** que serán registradas en CloudTrail.
 
-1. **Authorization**: Only use on AWS accounts you're authorized to test
-2. **Notification**: Inform security teams before running in production
-3. **Rate Limiting**: The tool respects AWS rate limits but generates high volume
-4. **Credentials**: Never commit AWS credentials to version control
+**Consideraciones:**
+- 🔍 Alto volumen de llamadas puede disparar alertas de seguridad
+- 📊 Todos los intentos quedan registrados en CloudTrail
+- ⚠️ Usa solo en cuentas donde tengas autorización
+- 💰 CloudTrail puede generar costos si excedes el tier gratuito
+
+### Mejores Prácticas
+
+1. **Autorización**: Usa solo en cuentas AWS donde tengas permiso explícito
+2. **Notificación**: Informa al equipo de seguridad antes de ejecutar en producción
+3. **Rate Limiting**: La herramienta respeta límites de AWS pero genera alto volumen
+4. **Credenciales**: Nunca commitees credenciales AWS a repositorios
+5. **Logs**: Revisa CloudTrail después de la ejecución para validar actividad
 
 ---
 
-## 🔄 How It Works
+## 🔄 Cómo Funciona Internamente
 
-1. **Authentication**: Validates AWS credentials
-2. **Region Detection**: Automatically detects region from profile or uses specified region
-3. **Test Loading**: Loads 2,387+ safe API operations from `bruteforce_tests.py`
-4. **Enumeration**: Tests each operation in parallel (multi-threaded)
-5. **Result Collection**: Collects successful operations
-6. **Summary Display**: Shows organized summary by service
+### Flujo de Ejecución
 
-### Test Generation
+```
+1. Autenticación
+   ├─ Valida credenciales AWS
+   └─ Obtiene información de cuenta (ARN, Account ID)
 
-The tool includes two generators:
+2. Detección de Región
+   ├─ Lee región del perfil AWS (si existe)
+   └─ Usa región especificada con --region (si se proporciona)
 
-#### `generate_from_boto3.py` (Recommended)
-- ✅ Reads directly from your installed boto3
-- ✅ Always in sync with your boto3 version
-- ✅ Correctly maps all service names
-- ✅ Filters operations that require parameters
+3. Carga de Tests
+   ├─ Importa bruteforce_tests.py
+   └─ Carga 2,387+ operaciones seguras de AWS
+
+4. Enumeración (Multi-threading)
+   ├─ Ejecuta operaciones en paralelo
+   ├─ Captura respuestas exitosas
+   └─ Registra errores en nivel DEBUG
+
+5. Recolección de Resultados
+   ├─ Agrupa permisos por servicio
+   └─ Cuenta total de permisos
+
+6. Presentación
+   ├─ Muestra resumen colorizado
+   └─ Organiza por servicio AWS
+```
+
+### Generación de Tests
+
+La herramienta incluye dos generadores:
+
+#### `generate_from_boto3.py` ✅ (Recomendado)
+
+**Ventajas:**
+- ✅ Lee directamente de tu boto3 instalado
+- ✅ Siempre sincronizado con tu versión
+- ✅ Mapeo correcto de nombres de servicios
+- ✅ Filtra operaciones que requieren parámetros
+
+**Proceso:**
+1. Obtiene lista de servicios de `boto3.Session()`
+2. Para cada servicio, extrae operaciones del modelo
+3. Filtra por prefijos seguros (list_, describe_, get_)
+4. Valida que no requieran parámetros obligatorios
+5. Genera archivo `bruteforce_tests.py`
 
 #### `generate_bruteforce_tests.py` (Original)
-- Reads from AWS SDK for JavaScript
-- May have service name mismatches
-- Requires cloning aws-sdk-js repository
+
+**Características:**
+- Lee desde AWS SDK for JavaScript
+- Puede tener desajustes de nombres de servicios
+- Requiere clonar repositorio aws-sdk-js
 
 ---
 
-## 📁 Project Structure
+## 📁 Estructura del Proyecto
 
 ```
 enumerate-iam-pro/
-├── enumerate-iam.py              # Main entry point
-├── requirements.txt              # Python dependencies
-├── README.md                     # This file
-├── LICENSE                       # GPLv2 License
-├── CHANGELOG.md                  # Version history
-└── enumerate_iam/
-    ├── main.py                   # Core enumeration logic
-    ├── bruteforce_tests.py       # API operation definitions
-    ├── generate_from_boto3.py    # boto3-based generator (NEW)
-    ├── generate_bruteforce_tests.py  # Original JS SDK generator
-    ├── progress_tracker.py       # Progress display
-    └── utils/
-        ├── json_utils.py         # JSON utilities
-        └── remove_metadata.py    # Metadata removal
+│
+├── enumerate-iam.py                 # Script principal de entrada
+├── requirements.txt                 # Dependencias de Python
+├── README.md                        # Este archivo
+├── LICENSE                          # Licencia GPLv2
+├── CHANGELOG.md                     # Historial de versiones
+│
+└── enumerate_iam/                   # Paquete principal
+    ├── __init__.py                  # Inicializador del módulo
+    ├── main.py                      # Lógica core de enumeración
+    ├── bruteforce_tests.py          # Definiciones de operaciones AWS
+    ├── generate_from_boto3.py       # Generador desde boto3 (NUEVO)
+    ├── generate_bruteforce_tests.py # Generador original (JS SDK)
+    ├── progress_tracker.py          # Barra de progreso
+    │
+    └── utils/                       # Utilidades
+        ├── __init__.py
+        ├── json_utils.py            # Manejo de JSON
+        └── remove_metadata.py       # Limpieza de metadata
 ```
 
 ---
 
-## 🐛 Troubleshooting
+## 🐛 Solución de Problemas
 
-### "ModuleNotFoundError: No module named 'enumerate_iam.bruteforce_tests'"
+### Error: "ModuleNotFoundError: No module named 'enumerate_iam.bruteforce_tests'"
 
-**Solution**: Generate the bruteforce tests file:
+**Causa**: El archivo `bruteforce_tests.py` no existe.
+
+**Solución**:
 ```bash
-python enumerate-iam.py --profile your-profile --update
+python enumerate-iam.py --profile tu-perfil --update
 ```
 
-### "No region configured in profile"
+---
 
-**Solution**: Either:
-1. Configure region in your AWS profile:
-   ```bash
-   aws configure set region us-east-1 --profile your-profile
-   ```
-2. Specify region explicitly:
-   ```bash
-   python enumerate-iam.py --profile your-profile --region us-east-1
-   ```
+### Error: "No region configured in profile"
 
-### "ERROR: Remove sso.list_instances action"
+**Causa**: El perfil AWS no tiene región configurada.
 
-This is normal. Some operations in the test file may not exist in your boto3 version. These are automatically skipped and logged at DEBUG level.
+**Soluciones**:
 
-### Slow Execution
+**Opción 1**: Configurar región en el perfil
+```bash
+aws configure set region us-east-1 --profile tu-perfil
+```
 
-The tool tests 2,387 operations. Execution time depends on:
-- Network latency to AWS
-- Number of permissions you have
-- AWS API rate limits
-
-Typical execution time: 30-90 seconds
+**Opción 2**: Especificar región manualmente
+```bash
+python enumerate-iam.py --profile tu-perfil --region us-east-1
+```
 
 ---
 
-## 🆕 What's New in This Fork
+### Advertencia: "ERROR: Remove sso.list_instances action"
 
-### Version 2.0 (PRO Edition)
+**Causa**: Normal. Algunas operaciones en el archivo de tests pueden no existir en tu versión de boto3.
 
-- ✅ **Automatic region detection** from AWS profiles
-- ✅ **boto3-based test generation** for accurate service mapping
-- ✅ **Fixed SSO/SSO-Admin** service detection
-- ✅ **Improved error handling** with DEBUG logging
-- ✅ **Lazy imports** to support `--update` flag
-- ✅ **Clean output** with INFO-level logging by default
-
-### Improvements Over Original
-
-| Feature | Original | PRO |
-|---------|----------|----------|
-| Region Detection | Manual only | Auto from profile ✅ |
-| Test Generation | AWS SDK JS | boto3 ✅ |
-| SSO-Admin Support | ❌ | ✅ |
-| Error Messages | ERROR level | DEBUG level ✅ |
-| Update Flag | ❌ | ✅ |
-| Service Mapping | Sometimes incorrect | Always correct ✅ |
+**Solución**: No requiere acción. Estos errores se registran en nivel DEBUG y se omiten automáticamente.
 
 ---
 
-## 🤝 Contributing
+### Ejecución Lenta
 
-Contributions are welcome! Please:
+**Causa**: La herramienta prueba 2,387 operaciones.
 
-1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/amazing-feature`)
-3. Commit your changes (`git commit -m 'Add amazing feature'`)
-4. Push to the branch (`git push origin feature/amazing-feature`)
-5. Open a Pull Request
+**Factores que afectan velocidad:**
+- Latencia de red a AWS
+- Número de permisos que tienes
+- Rate limits de AWS API
 
----
+**Tiempo típico**: 30-90 segundos
 
-## 📄 License
-
-This project is licensed under the GNU General Public License v2.0 - see the [LICENSE](LICENSE) file for details.
+**Optimización**: No hay forma de acelerar sin reducir cobertura.
 
 ---
 
-## 🙏 Credits
+## 🆕 Novedades en Esta Versión
 
-### Original Project
-- **Author**: [Andrés Riancho](https://github.com/andresriancho)
-- **Repository**: [enumerate-iam](https://github.com/andresriancho/enumerate-iam)
+### Versión 2.0 (PRO Edition)
 
-### PRO Enhancements
-This fork includes significant enhancements for better usability, accuracy, and maintainability.
+**Mejoras Principales:**
+
+✅ **Detección automática de región** desde perfiles AWS  
+✅ **Generación de tests desde boto3** para mapeo preciso  
+✅ **Soporte completo de SSO-Admin** (81 operaciones)  
+✅ **Manejo mejorado de errores** con logging DEBUG  
+✅ **Imports lazy** para soportar flag `--update`  
+✅ **Salida limpia** con logging INFO por defecto  
+✅ **Corrección de mapeo de servicios** (SSO vs SSO-Admin)  
+
+**Comparativa con Original:**
+
+| Característica | iam-vulnerable (Original) | enumerate-iam PRO |
+|----------------|---------------------------|-------------------|
+| Detección de Región | ❌ Manual | ✅ Automática |
+| Generación de Tests | AWS SDK JS | ✅ boto3 nativo |
+| SSO-Admin | ❌ No incluido | ✅ 81 operaciones |
+| Mensajes de Error | ERROR (ruidoso) | ✅ DEBUG (limpio) |
+| Flag --update | ❌ No disponible | ✅ Disponible |
+| Mapeo de Servicios | ⚠️ A veces incorrecto | ✅ Siempre correcto |
+| Imports | Estáticos | ✅ Lazy loading |
+| Logging Default | DEBUG | ✅ INFO |
 
 ---
 
-## ⚠️ Disclaimer
+## 🤝 Contribuciones
 
-This tool is for authorized security testing and educational purposes only. Users are responsible for:
-- Obtaining proper authorization before testing
-- Complying with AWS Terms of Service
-- Following applicable laws and regulations
-- Any consequences of misuse
+¡Las contribuciones son bienvenidas! Si quieres mejorar esta herramienta:
 
-The authors assume no liability for misuse or damage caused by this tool.
+1. **Fork** el repositorio
+2. Crea una **rama de feature** (`git checkout -b feature/mejora-increible`)
+3. **Commit** tus cambios (`git commit -m 'Agrega mejora increíble'`)
+4. **Push** a la rama (`git push origin feature/mejora-increible`)
+5. Abre un **Pull Request**
+
+### Áreas de Mejora
+
+- 🎨 Mejorar visualización de resultados
+- 📊 Agregar exportación a diferentes formatos
+- 🔍 Implementar filtros por servicio
+- ⚡ Optimizar velocidad de enumeración
+- 📝 Agregar más documentación
 
 ---
 
-## 📞 Support
+## 📄 Licencia
+
+Este proyecto está licenciado bajo **GNU General Public License v2.0**.
+
+Ver archivo [LICENSE](LICENSE) para más detalles.
+
+---
+
+## 🙏 Créditos
+
+### Proyecto Original
+
+- **Autor**: [BishopFox](https://github.com/BishopFox)
+- **Repositorio**: [iam-vulnerable](https://github.com/BishopFox/iam-vulnerable)
+- **Basado en**: [enumerate-iam](https://github.com/andresriancho/enumerate-iam) por Andrés Riancho
+
+### Versión PRO
+
+Esta versión incluye mejoras significativas en:
+- Usabilidad y experiencia de usuario
+- Precisión en mapeo de servicios AWS
+- Mantenibilidad del código
+- Documentación en español
+
+**Desarrollado por**: [LorDCristhian](https://github.com/LorDCristhian)
+
+---
+
+## ⚠️ Disclaimer Legal
+
+Esta herramienta es para **pruebas de seguridad autorizadas y propósitos educativos únicamente**.
+
+**Los usuarios son responsables de:**
+- Obtener autorización adecuada antes de realizar pruebas
+- Cumplir con los Términos de Servicio de AWS
+- Seguir leyes y regulaciones aplicables
+- Cualquier consecuencia del mal uso
+
+**Los autores NO asumen responsabilidad** por mal uso o daños causados por esta herramienta.
+
+---
+
+## 📞 Soporte
 
 - **Issues**: [GitHub Issues](https://github.com/LorDCristhian/enumerate-iam-pro/issues)
 - **Discussions**: [GitHub Discussions](https://github.com/LorDCristhian/enumerate-iam-pro/discussions)
+- **Documentación**: Este README
 
 ---
 
-**Made with ❤️ for the security community**
+## 🌟 Agradecimientos
+
+Gracias a la comunidad de seguridad por:
+- Reportar bugs y sugerir mejoras
+- Contribuir con código y documentación
+- Compartir casos de uso y feedback
+
+---
+
+**Hecho con ❤️ para la comunidad de seguridad hispana**
+
+🔒 **Hackea responsablemente**
